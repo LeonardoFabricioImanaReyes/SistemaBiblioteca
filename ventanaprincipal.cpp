@@ -65,6 +65,47 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
 
     // Crear las pantallas
     QWidget *pantallaInicio = new QWidget();
+
+    QVBoxLayout *layoutInicio = new QVBoxLayout(pantallaInicio);
+    QLabel *tituloInicio = new QLabel("Panel de Inicio");
+    tituloInicio->setStyleSheet("font-size: 24px; font-weight: bold;");
+    layoutInicio->addWidget(tituloInicio);
+    QLabel *lblLibrosDisponibles = new QLabel("Libros disponibles: 0");
+    QLabel *lblLibrosPrestados = new QLabel("Libros prestados: 0");
+    QLabel *lblTotalPrestamos = new QLabel("Prestamos registrados: 0");
+
+    layoutInicio->addWidget(lblLibrosDisponibles);
+    layoutInicio->addWidget(lblLibrosPrestados);
+    layoutInicio->addWidget(lblTotalPrestamos);
+    auto actualizarEstadisticas = [this, lblLibrosDisponibles, lblLibrosPrestados, lblTotalPrestamos]() {
+
+        int librosDisponibles = 0;
+        int librosPrestados = 0;
+
+        for (int i = 0; i < biblioteca.getCantidad(); i++)
+        {
+            Libro libro = biblioteca.getLibro(i);
+
+            if (libro.getDisponible())
+            {
+                librosDisponibles++;
+            }
+            else
+            {
+                librosPrestados++;
+            }
+        
+        }
+
+        int totalPrestamos = gestionPrestamos.getCantidad();
+
+        lblLibrosDisponibles->setText("Libros disponibles: " + QString::number(librosDisponibles));
+        lblLibrosPrestados->setText("Libros prestados: " + QString::number(librosPrestados));
+        lblTotalPrestamos->setText("Prestamos registrados: " + QString::number(totalPrestamos));
+    };
+
+actualizarEstadisticas();
+
     QWidget *pantallaLibros = new QWidget();
 
 
@@ -121,7 +162,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
 
 
     connect(btnRegistrarLibro, &QPushButton::clicked, this,
-        [this, txtCodigo, txtTitulo, txtAutor, txtAnio, tablaLibros]()
+        [this, txtCodigo, txtTitulo, txtAutor, txtAnio, tablaLibros, actualizarEstadisticas]()
     {
         // Validar que los campos no esten vacios
         if (txtCodigo->text().isEmpty() ||
@@ -161,6 +202,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
             QMessageBox::warning(this, "Error", "No se pudo registrar. Codigo duplicado o biblioteca llena.");
             return;
         }
+        actualizarEstadisticas();
 
         // Actualizar la tabla
         tablaLibros->setRowCount(biblioteca.getCantidad());
@@ -244,7 +286,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
             "\nAnio: " + QString::number(libro.getAnio()));
     });
 
-    connect(btnEliminarLibro, &QPushButton::clicked, this, [this, txtBuscarLibro, tablaLibros]() {
+    connect(btnEliminarLibro, &QPushButton::clicked, this, [this, txtBuscarLibro, tablaLibros, actualizarEstadisticas]() {
         int codigo = txtBuscarLibro->text().toInt();
 
         if (codigo == 0)
@@ -283,6 +325,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
         }
 
         biblioteca.eliminarLibro(codigo);
+        actualizarEstadisticas();
 
         tablaLibros->setRowCount(0);
 
@@ -305,8 +348,6 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
 
 
     QWidget *pantallaUsuarios = new QWidget();
-
-
     // Contenido de la pantalla Usuarios
     QVBoxLayout *layoutUsuarios = new QVBoxLayout(pantallaUsuarios);
 
@@ -448,7 +489,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
     layoutPrestamos->addStretch();
 
     connect(btnRegistrarPrestamo, &QPushButton::clicked, this,
-        [this, txtCodigoLibroPrestamo, txtCodigoUsuarioPrestamo, tablaPrestamos]()
+        [this, txtCodigoLibroPrestamo, txtCodigoUsuarioPrestamo, tablaPrestamos, actualizarEstadisticas]()
     {
         if (txtCodigoLibroPrestamo->text().isEmpty() ||
             txtCodigoUsuarioPrestamo->text().isEmpty())
@@ -498,7 +539,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
     
 
         biblioteca.cambiarDisponibilidad(codLibro, false);
-
+        actualizarEstadisticas();
 
         tablaPrestamos->setRowCount(0);
     for (int i = 0; i < gestionPrestamos.getCantidad(); i++)
@@ -549,7 +590,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
     layoutDevoluciones->addStretch();
 
     connect(btnRegistrarDevolucion, &QPushButton::clicked, this,
-        [this, txtCodigoLibroDevolucion, tablaPrestamos]()
+        [this, txtCodigoLibroDevolucion, tablaPrestamos, actualizarEstadisticas]()
     {
         if (txtCodigoLibroDevolucion->text().isEmpty())
         {
@@ -580,6 +621,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
     
 
         biblioteca.cambiarDisponibilidad(codLibro, true);
+        actualizarEstadisticas();
 
 
         tablaPrestamos->setRowCount(0);
@@ -641,13 +683,6 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
         pantallas->setCurrentIndex(4);
     });
 
-    // Contenido de la pantalla Inicio
-    QVBoxLayout *layoutInicio = new QVBoxLayout(pantallaInicio);
-
-    QLabel *bienvenida = new QLabel("Bienvenido al Sistema de Biblioteca");
-    bienvenida->setStyleSheet("font-size: 24px; font-weight: bold;");
-
-    layoutInicio->addWidget(bienvenida);
 
     // Agregar las dos zonas al layout principal
     layoutPrincipal->addWidget(menuLateral);
