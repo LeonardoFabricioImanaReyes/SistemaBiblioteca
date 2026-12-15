@@ -84,6 +84,8 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
     QLineEdit *txtTitulo = new QLineEdit();
     QLineEdit *txtAutor = new QLineEdit();
     QLineEdit *txtAnio = new QLineEdit();
+    QLineEdit *txtBuscarLibro = new QLineEdit();
+    txtBuscarLibro->setPlaceholderText("Codigo del libro a buscar");
 
     // Agregar campos al formulario
     formularioLibros->addRow("Codigo:", txtCodigo);
@@ -92,12 +94,17 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
     formularioLibros->addRow("Anio:", txtAnio);
 
     layoutLibros->addLayout(formularioLibros);
+    layoutLibros->addWidget(txtBuscarLibro);
 
     // Boton registrar
     QPushButton *btnRegistrarLibro = new QPushButton("Registrar libro");
     QPushButton *btnOrdenarLibros = new QPushButton("Ordenar por año");
+    QPushButton *btnBuscarLibro = new QPushButton("Buscar libro");
+    QPushButton *btnBuscarRecursivo = new QPushButton("Buscar libro (recursivo)");
     layoutLibros->addWidget(btnRegistrarLibro);
     layoutLibros->addWidget(btnOrdenarLibros);
+    layoutLibros->addWidget(btnBuscarLibro);
+    layoutLibros->addWidget(btnBuscarRecursivo);
     // Tabla de libros
     QTableWidget *tablaLibros = new QTableWidget();
 
@@ -194,6 +201,45 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
             tablaLibros->setItem(fila, 3, new QTableWidgetItem(QString::number(libro.getAnio())));
             tablaLibros->setItem(fila, 4, new QTableWidgetItem(libro.getDisponible() ? "Disponible" : "Prestado"));
         }
+    });
+
+    connect(btnBuscarLibro, &QPushButton::clicked, this, [this, txtBuscarLibro]() {
+
+        int codigo = txtBuscarLibro->text().toInt();
+
+        int posicion = biblioteca.buscarLibro(codigo);
+
+        if (posicion == -1)
+        {
+            QMessageBox::warning(this, "Error", "No se encontro el libro.");
+            return;
+        }
+
+        Libro libro = biblioteca.getLibro(posicion);
+
+        QMessageBox::information(this, "Libro encontrado",
+            "Titulo: " + QString::fromStdString(libro.getTitulo()) +
+            "\nAutor: " + QString::fromStdString(libro.getAutor()) +
+            "\nAnio: " + QString::number(libro.getAnio()));
+    });
+
+    connect(btnBuscarRecursivo, &QPushButton::clicked, this, [this, txtBuscarLibro]() {
+        int codigo = txtBuscarLibro->text().toInt();
+
+        int posicion = biblioteca.buscarLibroRecursivo(codigo);
+
+        if (posicion == -1)
+        {
+            QMessageBox::warning(this, "Error", "No se encontro el libro.");
+            return;
+        }
+
+        Libro libro = biblioteca.getLibro(posicion);
+
+        QMessageBox::information(this, "Libro encontrado (recursivo)",
+            "Titulo: " + QString::fromStdString(libro.getTitulo()) +
+            "\nAutor: " + QString::fromStdString(libro.getAutor()) +
+            "\nAnio: " + QString::number(libro.getAnio()));
     });
 
 

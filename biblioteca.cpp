@@ -106,3 +106,23 @@ void Biblioteca::ordenarLibrosPorAnio()
         }
     }
 }
+
+int Biblioteca::buscarLibroRecursivo(int codigo)
+{
+    return buscarLibroRecursivoAux(codigo, 0);
+}
+
+int Biblioteca::buscarLibroRecursivoAux(int codigo, int posicion)
+{
+    if (posicion >= cantidad)
+    {
+        return -1;
+    }
+
+    if (libros[posicion].getCodigo() == codigo)
+    {
+        return posicion;
+    }
+
+    return buscarLibroRecursivoAux(codigo, posicion + 1);
+}
