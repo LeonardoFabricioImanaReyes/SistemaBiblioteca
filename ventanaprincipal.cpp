@@ -132,7 +132,7 @@ actualizarEstadisticas();
     formularioLibros->addRow("Codigo:", txtCodigo);
     formularioLibros->addRow("Titulo:", txtTitulo);
     formularioLibros->addRow("Autor:", txtAutor);
-    formularioLibros->addRow("Anio:", txtAnio);
+    formularioLibros->addRow("Año:", txtAnio);
 
     layoutLibros->addLayout(formularioLibros);
     layoutLibros->addWidget(txtBuscarLibro);
@@ -153,7 +153,7 @@ actualizarEstadisticas();
 
     tablaLibros->setColumnCount(5);
     tablaLibros->setHorizontalHeaderLabels({
-        "Codigo", "Titulo", "Autor", "Anio", "Estado"
+        "Codigo", "Titulo", "Autor", "Año", "Estado"
     });
 
     tablaLibros->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
@@ -201,7 +201,7 @@ actualizarEstadisticas();
 
         if (!codigoValido || !anioValido || codigo <= 0 || anio <= 0)
         {
-            QMessageBox::warning(this, "Error", "Codigo y anio deben ser numeros validos.");
+            QMessageBox::warning(this, "Error", "Codigo y año deben ser numeros validos.");
             return;
         }
 
@@ -260,7 +260,7 @@ actualizarEstadisticas();
         QMessageBox::information(this, "Libro encontrado",
             "Titulo: " + QString::fromStdString(libro.getTitulo()) +
             "\nAutor: " + QString::fromStdString(libro.getAutor()) +
-            "\nAnio: " + QString::number(libro.getAnio()));
+            "\nAño: " + QString::number(libro.getAnio()));
     });
 
     connect(btnBuscarRecursivo, &QPushButton::clicked, this, [this, txtBuscarLibro]() {
@@ -279,7 +279,7 @@ actualizarEstadisticas();
         QMessageBox::information(this, "Libro encontrado (recursivo)",
             "Titulo: " + QString::fromStdString(libro.getTitulo()) +
             "\nAutor: " + QString::fromStdString(libro.getAutor()) +
-            "\nAnio: " + QString::number(libro.getAnio()));
+            "\nAño: " + QString::number(libro.getAnio()));
     });
 
     connect(btnEliminarLibro, &QPushButton::clicked, this, [this, txtBuscarLibro, actualizarEstadisticas, actualizarTablaLibros]() {
@@ -515,7 +515,7 @@ actualizarEstadisticas();
 
         if (!gestionPrestamos.registrarPrestamo(codLibro, codUsuario))
         {
-            QMessageBox::warning(this, "Error", "No se pudo registrar el prestamo.");
+            QMessageBox::warning(this, "Error", "No se pudo registrar. El usuario ya tiene 2 prestamos activos o se alcanzo el limite de prestamos.");
             return;
         }
     
