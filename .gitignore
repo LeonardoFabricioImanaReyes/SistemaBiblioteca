@@ -1,0 +1,13 @@
+
+# Archivos de compilacion
+build/
+
+# Configuracion personal de VS Code
+configuracion.vscode/
+
+# Archivos del sistema macOS
+.DS_Store
+
+# Archivos temporales
+*.user
+*.tmp
