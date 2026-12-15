@@ -88,3 +88,21 @@ Libro Biblioteca::getLibro(int posicion)
 {
     return libros[posicion];
 }
+
+void Biblioteca::ordenarLibrosPorAnio()
+{
+    for (int i = 0; i < cantidad - 1; i++)
+    {
+        for (int j = 0; j < cantidad - 1 - i; j++)
+        {
+            if (libros[j].getAnio() > libros[j + 1].getAnio())
+            {
+                Libro temporal = libros[j];
+
+                libros[j] = libros[j + 1];
+
+                libros[j + 1] = temporal;
+            }
+        }
+    }
+}

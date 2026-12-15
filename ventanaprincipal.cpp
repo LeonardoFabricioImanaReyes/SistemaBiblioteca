@@ -95,7 +95,9 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
 
     // Boton registrar
     QPushButton *btnRegistrarLibro = new QPushButton("Registrar libro");
+    QPushButton *btnOrdenarLibros = new QPushButton("Ordenar por año");
     layoutLibros->addWidget(btnRegistrarLibro);
+    layoutLibros->addWidget(btnOrdenarLibros);
     // Tabla de libros
     QTableWidget *tablaLibros = new QTableWidget();
 
@@ -166,14 +168,33 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
         }
     
 
-    // Limpiar los campos
-    txtCodigo->clear();
-    txtTitulo->clear();
-    txtAutor->clear();
-    txtAnio->clear();
+        // Limpiar los campos
+        txtCodigo->clear();
+        txtTitulo->clear();
+        txtAutor->clear();
+        txtAnio->clear();
 
-    QMessageBox::information(this, "Exito", "Libro registrado correctamente.");
-});
+        QMessageBox::information(this, "Exito", "Libro registrado correctamente.");
+    });
+
+    connect(btnOrdenarLibros, &QPushButton::clicked, this, [this, tablaLibros]() {
+        biblioteca.ordenarLibrosPorAnio();
+        
+        tablaLibros->setRowCount(0);
+        for (int i = 0; i < biblioteca.getCantidad(); i++)
+        {
+            Libro libro = biblioteca.getLibro(i);
+
+            int fila = tablaLibros->rowCount();
+            tablaLibros->insertRow(fila);
+
+            tablaLibros->setItem(fila, 0, new QTableWidgetItem(QString::number(libro.getCodigo())));
+            tablaLibros->setItem(fila, 1, new QTableWidgetItem(QString::fromStdString(libro.getTitulo())));
+            tablaLibros->setItem(fila, 2, new QTableWidgetItem(QString::fromStdString(libro.getAutor())));
+            tablaLibros->setItem(fila, 3, new QTableWidgetItem(QString::number(libro.getAnio())));
+            tablaLibros->setItem(fila, 4, new QTableWidgetItem(libro.getDisponible() ? "Disponible" : "Prestado"));
+        }
+    });
 
 
     QWidget *pantallaUsuarios = new QWidget();

@@ -18,6 +18,7 @@ public:
     int buscarLibro(int codigo);
     bool eliminarLibro(int codigo);
     bool cambiarDisponibilidad(int codigo, bool estado);
+    void ordenarLibrosPorAnio();
     
     int getCantidad();
     Libro getLibro(int posicion);
