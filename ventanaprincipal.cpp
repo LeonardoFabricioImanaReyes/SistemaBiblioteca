@@ -535,11 +535,17 @@ actualizarEstadisticas();
         int posLibro = biblioteca.buscarLibro(prestamo.getCodigoLibro());
         int posUsuario = gestionUsuarios.buscarUsuario(prestamo.getCodigoUsuario());
 
-        Libro libro = biblioteca.getLibro(posLibro);
+        QString titulo = "(libro eliminado)";
+
+        if (posLibro != -1)
+        {
+            titulo = QString::fromStdString(biblioteca.getLibro(posLibro).getTitulo());
+        }
+
         Usuario usuario = gestionUsuarios.getUsuario(posUsuario);
 
         tablaPrestamos->setItem(fila, 0, new QTableWidgetItem(QString::number(prestamo.getCodigoLibro())));
-        tablaPrestamos->setItem(fila, 1, new QTableWidgetItem(QString::fromStdString(libro.getTitulo())));
+        tablaPrestamos->setItem(fila, 1, new QTableWidgetItem(titulo));
         tablaPrestamos->setItem(fila, 2, new QTableWidgetItem(QString::number(prestamo.getCodigoUsuario())));
         tablaPrestamos->setItem(fila, 3, new QTableWidgetItem(QString::fromStdString(usuario.getNombre())));
 
@@ -615,14 +621,18 @@ actualizarEstadisticas();
         int fila = tablaPrestamos->rowCount();
         tablaPrestamos->insertRow(fila);
 
-        int posLibro = biblioteca.buscarLibro(prestamo.getCodigoLibro());
-        int posUsuario = gestionUsuarios.buscarUsuario(prestamo.getCodigoUsuario());
+       int posLibro = biblioteca.buscarLibro(prestamo.getCodigoLibro());
+       int posUsuario = gestionUsuarios.buscarUsuario(prestamo.getCodigoUsuario());
+       QString titulo = "(libro eliminado)";
+       if (posLibro != -1)
+        {
+            titulo = QString::fromStdString(biblioteca.getLibro(posLibro).getTitulo());
+        }
 
-        Libro libro = biblioteca.getLibro(posLibro);
-        Usuario usuario = gestionUsuarios.getUsuario(posUsuario);
+        Usuario usuario = gestionUsuarios.getUsuario(posUsuario); 
 
         tablaPrestamos->setItem(fila, 0, new QTableWidgetItem(QString::number(prestamo.getCodigoLibro())));
-        tablaPrestamos->setItem(fila, 1, new QTableWidgetItem(QString::fromStdString(libro.getTitulo())));
+        tablaPrestamos->setItem(fila, 1, new QTableWidgetItem(titulo));
         tablaPrestamos->setItem(fila, 2, new QTableWidgetItem(QString::number(prestamo.getCodigoUsuario())));
         tablaPrestamos->setItem(fila, 3, new QTableWidgetItem(QString::fromStdString(usuario.getNombre())));
 
