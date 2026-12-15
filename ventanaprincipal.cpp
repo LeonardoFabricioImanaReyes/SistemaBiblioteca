@@ -101,10 +101,12 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
     QPushButton *btnOrdenarLibros = new QPushButton("Ordenar por año");
     QPushButton *btnBuscarLibro = new QPushButton("Buscar libro");
     QPushButton *btnBuscarRecursivo = new QPushButton("Buscar libro (recursivo)");
+    QPushButton *btnEliminarLibro = new QPushButton("Eliminar libro");
     layoutLibros->addWidget(btnRegistrarLibro);
     layoutLibros->addWidget(btnOrdenarLibros);
     layoutLibros->addWidget(btnBuscarLibro);
     layoutLibros->addWidget(btnBuscarRecursivo);
+    layoutLibros->addWidget(btnEliminarLibro);
     // Tabla de libros
     QTableWidget *tablaLibros = new QTableWidget();
 
@@ -240,6 +242,65 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent)
             "Titulo: " + QString::fromStdString(libro.getTitulo()) +
             "\nAutor: " + QString::fromStdString(libro.getAutor()) +
             "\nAnio: " + QString::number(libro.getAnio()));
+    });
+
+    connect(btnEliminarLibro, &QPushButton::clicked, this, [this, txtBuscarLibro, tablaLibros]() {
+        int codigo = txtBuscarLibro->text().toInt();
+
+        if (codigo == 0)
+        {
+            QMessageBox::warning(this, "Error", "Ingrese un codigo valido.");
+            return;
+        }
+
+        int posicion = biblioteca.buscarLibro(codigo);
+
+        if (posicion == -1)
+        {
+            QMessageBox::warning(this, "Error", "No se encontro el libro.");
+            return;
+        }
+
+        Libro libro = biblioteca.getLibro(posicion);
+
+        if (!libro.getDisponible())
+        {
+            QMessageBox::warning(this, "Error", "No se puede eliminar un libro que esta prestado.");
+            return;
+        }
+
+        QMessageBox::StandardButton respuesta = QMessageBox::question(
+            this,
+            "Confirmar eliminacion",
+            "¿Esta seguro de eliminar el libro " +
+            QString::fromStdString(libro.getTitulo()) + "?",
+            QMessageBox::Yes | QMessageBox::No
+        );
+
+        if (respuesta == QMessageBox::No)
+        {
+            return;
+        }
+
+        biblioteca.eliminarLibro(codigo);
+
+        tablaLibros->setRowCount(0);
+
+        for (int i = 0; i < biblioteca.getCantidad(); i++)
+        {
+            Libro libroActual = biblioteca.getLibro(i);
+
+            int fila = tablaLibros->rowCount();
+            tablaLibros->insertRow(fila);
+
+            tablaLibros->setItem(fila, 0, new QTableWidgetItem(QString::number(libroActual.getCodigo())));
+            tablaLibros->setItem(fila, 1, new QTableWidgetItem(QString::fromStdString(libroActual.getTitulo())));
+            tablaLibros->setItem(fila, 2, new QTableWidgetItem(QString::fromStdString(libroActual.getAutor())));
+            tablaLibros->setItem(fila, 3, new QTableWidgetItem(QString::number(libroActual.getAnio())));
+            tablaLibros->setItem(fila, 4, new QTableWidgetItem(libroActual.getDisponible() ? "Disponible" : "Prestado"));
+        }
+
+        QMessageBox::information(this, "Exito", "Libro eliminado correctamente.");
     });
 
 
