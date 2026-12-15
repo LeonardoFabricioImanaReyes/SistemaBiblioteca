@@ -160,9 +160,27 @@ actualizarEstadisticas();
 
     layoutLibros->addWidget(tablaLibros);
 
+    //Actualizar la tabla de libros
+    auto actualizarTablaLibros = [this, tablaLibros]() {
+
+        tablaLibros->setRowCount(0);
+
+        for (int i = 0; i < biblioteca.getCantidad(); i++)
+        {
+            Libro libro = biblioteca.getLibro(i);
+
+            tablaLibros->insertRow(i);
+            tablaLibros->setItem(i, 0, new QTableWidgetItem(QString::number(libro.getCodigo())));
+            tablaLibros->setItem(i, 1, new QTableWidgetItem(QString::fromStdString(libro.getTitulo())));
+            tablaLibros->setItem(i, 2, new QTableWidgetItem(QString::fromStdString(libro.getAutor())));
+            tablaLibros->setItem(i, 3, new QTableWidgetItem(QString::number(libro.getAnio())));
+            tablaLibros->setItem(i, 4, new QTableWidgetItem(libro.getDisponible() ? "Disponible" : "Prestado"));
+        }
+    };
+
 
     connect(btnRegistrarLibro, &QPushButton::clicked, this,
-        [this, txtCodigo, txtTitulo, txtAutor, txtAnio, tablaLibros, actualizarEstadisticas]()
+        [this, txtCodigo, txtTitulo, txtAutor, txtAnio, actualizarEstadisticas, actualizarTablaLibros]()
     {
         // Validar que los campos no esten vacios
         if (txtCodigo->text().isEmpty() ||
@@ -205,18 +223,7 @@ actualizarEstadisticas();
         actualizarEstadisticas();
 
         // Actualizar la tabla
-        tablaLibros->setRowCount(biblioteca.getCantidad());
-
-        for (int i = 0; i < biblioteca.getCantidad(); i++)
-        {
-            Libro libro = biblioteca.getLibro(i);
-
-            tablaLibros->setItem(i, 0, new QTableWidgetItem(QString::number(libro.getCodigo())));
-            tablaLibros->setItem(i, 1, new QTableWidgetItem(QString::fromStdString(libro.getTitulo())));
-            tablaLibros->setItem(i, 2, new QTableWidgetItem(QString::fromStdString(libro.getAutor())));
-            tablaLibros->setItem(i, 3, new QTableWidgetItem(QString::number(libro.getAnio())));
-            tablaLibros->setItem(i, 4, new QTableWidgetItem("Disponible"));
-        }
+        actualizarTablaLibros();
     
 
         // Limpiar los campos
@@ -228,23 +235,12 @@ actualizarEstadisticas();
         QMessageBox::information(this, "Exito", "Libro registrado correctamente.");
     });
 
-    connect(btnOrdenarLibros, &QPushButton::clicked, this, [this, tablaLibros]() {
+    connect(btnOrdenarLibros, &QPushButton::clicked, this,
+        [this, actualizarTablaLibros]() {
+
         biblioteca.ordenarLibrosPorAnio();
-        
-        tablaLibros->setRowCount(0);
-        for (int i = 0; i < biblioteca.getCantidad(); i++)
-        {
-            Libro libro = biblioteca.getLibro(i);
 
-            int fila = tablaLibros->rowCount();
-            tablaLibros->insertRow(fila);
-
-            tablaLibros->setItem(fila, 0, new QTableWidgetItem(QString::number(libro.getCodigo())));
-            tablaLibros->setItem(fila, 1, new QTableWidgetItem(QString::fromStdString(libro.getTitulo())));
-            tablaLibros->setItem(fila, 2, new QTableWidgetItem(QString::fromStdString(libro.getAutor())));
-            tablaLibros->setItem(fila, 3, new QTableWidgetItem(QString::number(libro.getAnio())));
-            tablaLibros->setItem(fila, 4, new QTableWidgetItem(libro.getDisponible() ? "Disponible" : "Prestado"));
-        }
+        actualizarTablaLibros();
     });
 
     connect(btnBuscarLibro, &QPushButton::clicked, this, [this, txtBuscarLibro]() {
@@ -286,7 +282,7 @@ actualizarEstadisticas();
             "\nAnio: " + QString::number(libro.getAnio()));
     });
 
-    connect(btnEliminarLibro, &QPushButton::clicked, this, [this, txtBuscarLibro, tablaLibros, actualizarEstadisticas]() {
+    connect(btnEliminarLibro, &QPushButton::clicked, this, [this, txtBuscarLibro, actualizarEstadisticas, actualizarTablaLibros]() {
         int codigo = txtBuscarLibro->text().toInt();
 
         if (codigo == 0)
@@ -327,21 +323,7 @@ actualizarEstadisticas();
         biblioteca.eliminarLibro(codigo);
         actualizarEstadisticas();
 
-        tablaLibros->setRowCount(0);
-
-        for (int i = 0; i < biblioteca.getCantidad(); i++)
-        {
-            Libro libroActual = biblioteca.getLibro(i);
-
-            int fila = tablaLibros->rowCount();
-            tablaLibros->insertRow(fila);
-
-            tablaLibros->setItem(fila, 0, new QTableWidgetItem(QString::number(libroActual.getCodigo())));
-            tablaLibros->setItem(fila, 1, new QTableWidgetItem(QString::fromStdString(libroActual.getTitulo())));
-            tablaLibros->setItem(fila, 2, new QTableWidgetItem(QString::fromStdString(libroActual.getAutor())));
-            tablaLibros->setItem(fila, 3, new QTableWidgetItem(QString::number(libroActual.getAnio())));
-            tablaLibros->setItem(fila, 4, new QTableWidgetItem(libroActual.getDisponible() ? "Disponible" : "Prestado"));
-        }
+        actualizarTablaLibros();
 
         QMessageBox::information(this, "Exito", "Libro eliminado correctamente.");
     });
@@ -489,7 +471,7 @@ actualizarEstadisticas();
     layoutPrestamos->addStretch();
 
     connect(btnRegistrarPrestamo, &QPushButton::clicked, this,
-        [this, txtCodigoLibroPrestamo, txtCodigoUsuarioPrestamo, tablaPrestamos, actualizarEstadisticas]()
+        [this, txtCodigoLibroPrestamo, txtCodigoUsuarioPrestamo, tablaPrestamos, actualizarEstadisticas, actualizarTablaLibros]()
     {
         if (txtCodigoLibroPrestamo->text().isEmpty() ||
             txtCodigoUsuarioPrestamo->text().isEmpty())
@@ -540,6 +522,7 @@ actualizarEstadisticas();
 
         biblioteca.cambiarDisponibilidad(codLibro, false);
         actualizarEstadisticas();
+        actualizarTablaLibros();
 
         tablaPrestamos->setRowCount(0);
     for (int i = 0; i < gestionPrestamos.getCantidad(); i++)
@@ -590,7 +573,7 @@ actualizarEstadisticas();
     layoutDevoluciones->addStretch();
 
     connect(btnRegistrarDevolucion, &QPushButton::clicked, this,
-        [this, txtCodigoLibroDevolucion, tablaPrestamos, actualizarEstadisticas]()
+        [this, txtCodigoLibroDevolucion, tablaPrestamos, actualizarEstadisticas, actualizarTablaLibros]()
     {
         if (txtCodigoLibroDevolucion->text().isEmpty())
         {
@@ -622,7 +605,7 @@ actualizarEstadisticas();
 
         biblioteca.cambiarDisponibilidad(codLibro, true);
         actualizarEstadisticas();
-
+        actualizarTablaLibros();
 
         tablaPrestamos->setRowCount(0);
     for (int i = 0; i < gestionPrestamos.getCantidad(); i++)
